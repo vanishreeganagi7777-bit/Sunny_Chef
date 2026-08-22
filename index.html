@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SunnySide AI - Intelligent Breakfast Recipe Selector</title>
+  <meta name="description" content="AI-powered breakfast recipe selector and morning culinary companion. Input ingredients, explore gourmet breakfasts, and cook with guided timers.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍳</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="ambient-glow-2" aria-hidden="true"></div>
+
+  <!-- Header Navigation -->
+  <header class="header-bar" role="banner">
+    <div class="brand-container" id="brand-home" title="SunnySide AI Breakfast">
+      <div class="brand-logo-wrap">
+        <span>🍳</span>
+        <span class="brand-badge">AI</span>
+      </div>
+      <div class="brand-text">
+        <h1>SunnySide AI</h1>
+        <p>Morning Recipe Companion</p>
+      </div>
+    </div>
+
+    <!-- Quick Dietary Preference Pills -->
+    <nav class="header-diet-pills" aria-label="Dietary filters">
+      <button type="button" class="filter-chip" data-filter="High Protein" title="Filter by High Protein">
+        <span>💪</span> High Protein
+      </button>
+      <button type="button" class="filter-chip" data-filter="Under 10 Mins" title="Filter Quick Breakfasts">
+        <span>⚡</span> Under 10 Mins
+      </button>
+      <button type="button" class="filter-chip" data-filter="Vegetarian" title="Filter Vegetarian">
+        <span>🥑</span> Vegetarian
+      </button>
+      <button type="button" class="filter-chip" data-filter="Vegan" title="Filter Vegan">
+        <span>🌱</span> Vegan
+      </button>
+      <button type="button" class="filter-chip" data-filter="Sweet" title="Sweet Breakfasts">
+        <span>🥞</span> Sweet
+      </button>
+      <button type="button" class="filter-chip" data-filter="Savory" title="Savory Breakfasts">
+        <span>🥓</span> Savory
+      </button>
+      <button type="button" class="filter-chip" data-filter="Gluten-Free" title="Gluten-Free Recipes">
+        <span>🌾</span> Gluten-Free
+      </button>
+      <button type="button" class="filter-chip" data-filter="Keto" title="Keto / Low Carb">
+        <span>🧀</span> Low Carb
+      </button>
+    </nav>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <button type="button" class="icon-btn" id="theme-toggle-btn" title="Toggle Soft Morning / Candlelight Mode" aria-label="Toggle Theme">
+        <span id="theme-icon">🌙</span>
+      </button>
+      <button type="button" class="icon-btn" id="api-settings-btn" title="AI Settings & API Key" aria-label="AI Settings">
+        <span>⚙️</span>
+      </button>
+      <button type="button" class="icon-btn" id="header-fav-btn" title="View Saved Recipes" aria-label="Favorites">
+        <span>❤️</span>
+        <span class="badge-count" id="fav-badge" style="display: none;">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Application Grid -->
+  <main class="app-container" role="main">
+    
+    <!-- LEFT SIDEBAR: Pantry Selector & Saved Recipes -->
+    <aside class="sidebar-panel" aria-label="Pantry and Saved Recipes">
+      <!-- Sidebar Tab Headers -->
+      <div class="sidebar-tabs" role="tablist">
+        <button type="button" class="sidebar-tab active" id="tab-btn-pantry" role="tab" aria-selected="true" data-tab="pantry">
+          <span>🥬</span> Your Pantry
+        </button>
+        <button type="button" class="sidebar-tab" id="tab-btn-favorites" role="tab" aria-selected="false" data-tab="favorites">
+          <span>❤️</span> Saved (<span id="fav-tab-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Tab 1: Pantry Items -->
+      <section class="tab-content active" id="tab-pantry" role="tabpanel" aria-labelledby="tab-btn-pantry">
+        <div class="pantry-header-card">
+          <div class="pantry-header-icon">🧺</div>
+          <div>
+            <h2 class="pantry-header-title">What's In Your Kitchen?</h2>
+            <p class="pantry-header-desc">Tap ingredients or type below to customize.</p>
+          </div>
+        </div>
+
+        <!-- Active Selected Ingredients Tray -->
+        <div class="active-tray-container">
+          <div class="tray-title-row">
+            <span>Selected Items (<span id="active-pantry-count">0</span>)</span>
+            <button type="button" class="clear-tray-btn" id="clear-all-pantry-btn">Clear All</button>
+          </div>
+          <div class="active-ingredient-tags" id="active-ingredient-tags">
+            <span class="empty-tray-notice">✨ Select items below or type to add ingredients!</span>
+          </div>
+        </div>
+
+        <!-- Custom Ingredient Input -->
+        <div class="pantry-input-wrap">
+          <input 
+            type="text" 
+            id="pantry-custom-input" 
+            class="pantry-input" 
+            placeholder="Type an ingredient & hit Enter..." 
+            autocomplete="off"
+            aria-label="Add custom ingredient"
+          >
+          <button type="button" id="pantry-add-btn" class="pantry-input-add-btn" title="Add Ingredient" aria-label="Add ingredient">+</button>
+        </div>
+
+        <!-- Grouped Ingredient Pills Categories -->
+        <div id="pantry-categories-container" style="display: flex; flex-direction: column; gap: 1rem;">
+          <!-- Dynamically populated from recipes-data.js INGREDIENT_PANTRY_CATEGORIES -->
+        </div>
+
+        <!-- Sidebar Action CTAs -->
+        <div class="sidebar-cta-group">
+          <button type="button" id="find-recipes-btn" class="btn-primary">
+            <span>🍳</span> Find Breakfast Recipes
+          </button>
+          <button type="button" id="surprise-recipe-btn" class="btn-secondary">
+            <span>✨</span> Surprise Me With A Dish
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab 2: Saved Favorites -->
+      <section class="tab-content" id="tab-favorites" role="tabpanel" aria-labelledby="tab-btn-favorites">
+        <div class="pantry-header-card">
+          <div class="pantry-header-icon">❤️</div>
+          <div>
+            <h2 class="pantry-header-title">Your Favorite Breakfasts</h2>
+            <p class="pantry-header-desc">Quickly re-cook your top rated morning recipes.</p>
+          </div>
+        </div>
+        <div class="favorites-list" id="favorites-list-container">
+          <p style="font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 2rem 1rem;">
+            No saved recipes yet! Click the ❤️ button on any recipe card to save it here.
+          </p>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT MAIN CHAT AREA -->
+    <section class="chat-main-panel" aria-label="Chef Sunny AI Chat">
+      
+      <!-- Chat Header -->
+      <header class="chat-top-header">
+        <div class="chef-badge">
+          <div class="chef-avatar">👨‍🍳</div>
+          <div>
+            <div class="chef-info-name">Chef Sunny</div>
+            <div class="chef-status">
+              <span class="status-dot"></span>
+              <span id="chef-status-text">Online & Ready to Cook</span>
+            </div>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button type="button" class="text-btn" id="clear-chat-btn" title="Reset Conversation">
+            🧹 Clear Chat
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Scroll Area -->
+      <div class="chat-messages-container" id="chat-messages" role="log" aria-live="polite">
+        <!-- Initial Welcome Message from Chef Sunny -->
+      </div>
+
+      <!-- Quick Prompt Suggestions Bar -->
+      <div class="quick-prompts-bar" aria-label="Suggested quick prompts">
+        <button type="button" class="quick-prompt-btn" data-prompt="I have eggs, cheese, and bread. What can I make?">
+          🥪 Cheesy Egg Melt
+        </button>
+        <button type="button" class="quick-prompt-btn" data-prompt="Give me a high protein breakfast in under 10 minutes">
+          ⚡ 10-Min Protein
+        </button>
+        <button type="button" class="quick-prompt-btn" data-prompt="How do I make cloud-fluffy pancakes?">
+          🥞 Fluffy Pancakes
+        </button>
+        <button type="button" class="quick-prompt-btn" data-prompt="I want a healthy smoothie bowl with berries and oats">
+          🫐 Acai Berry Bowl
+        </button>
+        <button type="button" class="quick-prompt-btn" data-prompt="What can I substitute for milk and eggs in breakfast baking?">
+          🔄 Substitutions Guide
+        </button>
+        <button type="button" class="quick-prompt-btn" data-prompt="Surprise me with a cozy savory skillet recipe">
+          🍳 Shakshuka Skillet
+        </button>
+      </div>
+
+      <!-- Chat Input Field & Send Controls -->
+      <form class="chat-input-bar" id="chat-form" onsubmit="return false;">
+        <button type="button" class="chat-voice-btn" id="voice-input-btn" title="Voice Dictation (Click to Speak)" aria-label="Voice input">
+          🎙️
+        </button>
+        <input 
+          type="text" 
+          id="chat-input" 
+          class="chat-input-field" 
+          placeholder="Ask Chef Sunny anything or list what's in your fridge..." 
+          autocomplete="off"
+          aria-label="Message to Chef Sunny"
+        >
+        <button type="submit" class="chat-send-btn" id="send-msg-btn" title="Send message" aria-label="Send message">
+          ➤
+        </button>
+      </form>
+
+    </section>
+
+  </main>
+
+  <!-- COOKING MODE GUIDED MODAL -->
+  <div class="modal-overlay" id="cooking-modal" role="dialog" aria-modal="true" aria-labelledby="cooking-modal-title">
+    <div class="cooking-modal">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span id="cooking-modal-emoji" style="font-size: 1.5rem;">🍳</span>
+          <h2 id="cooking-modal-title" class="modal-title">Guided Cooking Mode</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="close-cooking-modal" aria-label="Close Cooking Mode">✕</button>
+      </header>
+
+      <div class="cooking-step-viewport">
+        <div class="step-progress-indicator" id="cooking-step-progress">Step 1 of 4</div>
+        <p class="active-step-instruction" id="cooking-step-text">Heat your skillet over medium-low heat.</p>
+        
+        <div class="active-step-tip-box" id="cooking-step-tip-box">
+          <span id="cooking-step-tip">💡 Pro Tip: Cooking slowly keeps the center silky tender.</span>
+        </div>
+
+        <!-- Circular Countdown Timer Widget -->
+        <div class="timer-container" id="cooking-timer-container">
+          <div class="timer-circle-wrap">
+            <svg class="timer-svg" viewBox="0 0 140 140" aria-hidden="true">
+              <circle class="timer-bg-circle" cx="70" cy="70" r="60"></circle>
+              <circle id="timer-progress-bar" class="timer-progress-circle" cx="70" cy="70" r="60"></circle>
+            </svg>
+            <div class="timer-display-text" id="timer-display">02:00</div>
+          </div>
+          <div class="timer-controls">
+            <button type="button" class="timer-btn active" id="timer-start-btn">Start ⏱️</button>
+            <button type="button" class="timer-btn" id="timer-pause-btn">Pause</button>
+            <button type="button" class="timer-btn" id="timer-reset-btn">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" class="btn-secondary" id="cooking-prev-btn">← Previous Step</button>
+        <button type="button" class="btn-primary" id="cooking-next-btn">Next Step →</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- AI SETTINGS MODAL -->
+  <div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="settings-modal">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span>⚙️</span>
+          <h2 id="settings-modal-title" class="modal-title">AI Engine Settings</h2>
+        </div>
+        <button type="button" class="modal-close-btn" id="close-settings-modal" aria-label="Close Settings">✕</button>
+      </header>
+      
+      <div style="padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: 0.85rem;">
+        <p style="font-size: 0.85rem; color: var(--text-body); line-height: 1.5;">
+          SunnySide AI runs an intelligent local breakfast synthesis engine out of the box. You can also optionally plug in your <strong>Google Gemini API Key</strong> for live cloud generative responses!
+        </p>
+        
+        <label for="gemini-api-key" style="font-size: 0.8rem; font-weight: 700; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px;">
+          Gemini API Key (Optional):
+        </label>
+        <input 
+          type="password" 
+          id="gemini-api-key" 
+          class="settings-input" 
+          placeholder="AIzaSy..." 
+          autocomplete="off"
+        >
+
+        <div style="display: flex; gap: 0.6rem; margin-top: 0.5rem;">
+          <button type="button" class="btn-primary" id="save-settings-btn" style="flex: 1;">
+            💾 Save API Key
+          </button>
+          <button type="button" class="btn-secondary" id="clear-api-key-btn">
+            Clear Key
+          </button>
+        </div>
+
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">
+          🔒 Your key is saved locally in your browser and never sent to any third-party server.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Application Scripts -->
+  <script src="recipes-data.js"></script>
+  <script src="ai-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
